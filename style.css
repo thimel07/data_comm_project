@@ -1,0 +1,180 @@
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: #0b1120;
+    color: #e2e8f0;
+    font: 15px system-ui;
+    display: flex
+}
+
+aside {
+    width: 240px;
+    min-height: 100vh;
+    padding: 24px;
+    background: #101a2c;
+    border-right: 1px solid #25344c
+}
+
+aside h2 {
+    color: #22d3ee
+}
+
+small,
+p {
+    color: #94a3b8
+}
+
+nav button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    margin: 6px 0
+}
+
+main {
+    flex: 1;
+    padding: 36px;
+    min-width: 0
+}
+
+h1 {
+    font-size: 32px;
+    margin: 10px 0
+}
+
+header {
+    margin-bottom: 28px
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px
+}
+
+.card {
+    background: #121e32;
+    border: 1px solid #293b55;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px
+}
+
+button {
+    background: #22334c;
+    color: #e2e8f0;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer
+}
+
+button:hover,
+.active,
+.primary {
+    background: #0891b2;
+    color: white
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    background: #0b1526;
+    color: white;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    font: 16px monospace
+}
+
+.bits {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: 16px 0
+}
+
+.bit {
+    background: #334155;
+    padding: 10px;
+    min-width: 38px;
+    text-align: center;
+    border-radius: 6px;
+    font: 20px monospace
+}
+
+.one {
+    background: #1d4ed8
+}
+
+.special {
+    background: #15803d
+}
+
+.error {
+    background: #b91c1c
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0
+}
+
+.result {
+    background: #0b1526;
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    overflow: auto
+}
+
+svg {
+    width: 100%;
+    min-width: 400px
+}
+
+.scroll {
+    overflow: auto
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse
+}
+
+td,
+th {
+    padding: 12px;
+    border-bottom: 1px solid #334155;
+    text-align: left
+}
+
+@media(max-width:700px) {
+    body {
+        display: block
+    }
+
+    aside {
+        width: 100%;
+        min-height: auto
+    }
+
+    nav {
+        display: flex;
+        overflow: auto
+    }
+
+    nav button {
+        min-width: max-content
+    }
+
+    main {
+        padding: 18px
+    }
+}
