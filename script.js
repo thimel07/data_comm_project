@@ -25,10 +25,36 @@ function ham(d){let b=[0,0,0,+d[0],0,+d[1],+d[2],+d[3]];b[1]=b[3]^b[5]^b[7];b[2]
 function checkH(){try{let s=valid($('received').value);if(s.length!==7)throw Error('Enter seven bits');let b=[0,...s.split('').map(Number)],e=(b[1]^b[3]^b[5]^b[7])+2*(b[2]^b[3]^b[6]^b[7])+4*(b[4]^b[5]^b[6]^b[7]);let original=s;if(e)b[e]^=1;$('out').innerHTML=`<h3>${e?'Error at position '+e:'No error detected'}</h3>${bits(original,e?[e-1]:[])}<p>Corrected code</p>${bits(b.slice(1).join(''))}<div class="result">Original data: ${b[3]}${b[5]}${b[6]}${b[7]}</div>`}catch(e){$('out').textContent=e.message}}
 function checkParity(){try{let s=valid($('received').value);$('out').innerHTML=bits(s)+`<div class="result">${parity(s)?'Error detected':'No error detected'}</div>`}catch(e){$('out').textContent=e.message}}
 function encode(s,t){let l=1,p=-1;return [...s].map(b=>{if(t===0)return [b==='0'?1:-1];if(t===1){if(b==='1')l=-l;return[l]}if(t===2)return b==='0'?[-1,1]:[1,-1];if(t===3){if(b==='0')l=-l;let a=l;l=-l;return[a,l]}if((t===4&&b==='1')||(t===5&&b==='0')){p=-p;return[p]}return[0]})}
-function wave(s,t){let a=encode(s,t).flat(),w=Math.max(500,a.length*35),step=w/a.length,path='';a.forEach((v,i)=>{let x=i*step,y=65-v*38;path+=(i===0?'M':'L')+x+','+y+' H'+(x+step)});return `<div class="scroll"><svg viewBox="0 0 ${w} 125"><path d="M0 65 H${w}" stroke="#475569"/><path d="${path}" fill="none" stroke="#22d3ee" stroke-width="3"/></svg></div>`}
+function wave(s,t){
+ let groups=encode(s,t),a=groups.flat(),step=80,w=s.length*step+30,path='';
+ groups.forEach((g,i)=>g.forEach((v,j)=>{
+  let x=25+i*step+j*step/g.length,y=85-v*40;
+  path+=(i===0&&j===0?'M':'L')+x+','+y+' H'+(x+step/g.length);
+ }));
+ let labels=[...s].map((b,i)=>`<text x="${25+i*step+40}" y="17" text-anchor="middle" fill="#e2e8f0" font-size="16">${b}</text><line x1="${25+i*step}" x2="${25+i*step}" y1="25" y2="135" stroke="#475569" stroke-dasharray="4 4"/>`).join('');
+ return `<div class="scroll"><svg viewBox="0 0 ${w+15} 155" style="min-width:${Math.max(450,w)}px">
+ ${labels}<path d="M25 45 H${w} M25 85 H${w} M25 125 H${w}" stroke="#334155"/>
+ <text x="0" y="49" fill="#94a3b8" font-size="11">+V</text><text x="5" y="89" fill="#94a3b8" font-size="11">0</text><text x="0" y="129" fill="#94a3b8" font-size="11">−V</text>
+ <path d="${path}" fill="none" stroke="#22d3ee" stroke-width="3"/></svg></div>`
+}
+function explain(s,t){
+ let g=encode(s,t);
+ return [...s].map((b,i)=>{
+ let v=g[i],prev=i?g[i-1].at(-1):1;
+ let rule=[
+ `Bit ${b} → ${b==='0'?'+V':'−V'} (fixed level)`,
+ `Bit ${b} → ${b==='1'?'invert previous level':'keep previous level'} (${prev===v[0]?'unchanged':'changed'})`,
+ `Bit ${b} → ${b==='0'?'Low → High':'High → Low'}`,
+ `Bit ${b} → ${b==='0'?'transition':'no transition'} at start; middle always transitions`,
+ `Bit ${b} → ${b==='1'?'alternating pulse':'zero voltage'}`,
+ `Bit ${b} → ${b==='0'?'alternating pulse':'zero voltage'}`
+ ][t];
+ return `<tr><td>${i+1}</td><td>${b}</td><td>${rule}</td><td>${v.map(x=>x===1?'+V':x===-1?'−V':'0V').join(' → ')}</td></tr>`
+ }).join('')
+}
 function run(){try{let s=valid($('data').value);if(s.length>100)throw Error('Maximum 100 bits');index=0;
 if(page===1){let [o,ins]=stuff(s);steps=[...s].map((_,i)=>stuff(s.slice(0,i+1))[0]);$('out').innerHTML=`<h3>Original</h3>${bits(s)}<h3>Stuffed data</h3>${bits(o,ins)}<div class="result">Stuffed: ${o}<br>De-stuffed: ${destuff(o)}</div>`}
-if(page===2)$('out').innerHTML=['NRZ-L','NRZ-I','Manchester','Differential Manchester','AMI','Pseudoternary'].map((n,i)=>card(`<h3>${n}</h3>${wave(s,i)}<p>${encode(s,i).map(g=>g.join(',')).join(' | ')}</p>`)).join('');
+if(page===2)$('out').innerHTML=['NRZ-L','NRZ-I','Manchester','Differential Manchester','AMI','Pseudoternary'].map((n,i)=>card(`<h3>${n}</h3><p>${['0 = +V, 1 = −V','1 changes the level; 0 keeps it','0 = Low → High; 1 = High → Low','0 changes level at the start; always change at the middle','1 produces alternating +V/−V pulses; 0 = 0V','0 produces alternating +V/−V pulses; 1 = 0V'][i]}</p>${wave(s,i)}<div class="scroll"><table><thead><tr><th>Step</th><th>Bit</th><th>What happens</th><th>Output</th></tr></thead><tbody>${explain(s,i)}</tbody></table></div>`)).join('');
 if(page===3){let g=valid($('gen').value);if(g.length<2||g[0]!=='1'||g.at(-1)!=='1')throw Error('Generator must start and end with 1');let [r,st]=crc(s,g);steps=st;$('out').innerHTML=bits(st[0])+`<div class="result">CRC remainder: ${r}<br>Transmitted: ${s+r}</div>`}
 if(page===4){$('received').value=s+parity(s);checkParity();$('out').innerHTML+=`<p>Even parity bit: ${parity(s)} | Odd parity bit: ${1-parity(s)}</p>`}
 if(page===5){if(s.length!==4)throw Error('Enter exactly four bits');$('received').value=ham(s);checkH()}
