@@ -178,3 +178,19 @@ th {
         padding: 18px
     }
 }
+
+.scroll {
+    overflow-x: auto
+}
+
+td {
+    white-space: nowrap
+}
+
+svg {
+    display: block
+}
+
+.scroll table {
+    min-width: 450px
+}
